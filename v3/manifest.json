@@ -2,7 +2,7 @@
   "name": "Tonic Carpet",
   "short_name": "Tonic Carpet",
   "id": "./",
-  "start_url": "./luxe-v21.html?v=211",
+  "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "background_color": "#051c22",
