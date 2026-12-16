@@ -1,0 +1,136 @@
+{
+  "schema": 1,
+  "revision": 1,
+  "general": {
+    "size": 0.398,
+    "zones": [
+      [
+        "Étirements",
+        0.48,
+        0.175
+      ],
+      [
+        "Relaxation",
+        0.27,
+        0.345
+      ],
+      [
+        "Éléments",
+        0.77,
+        0.35
+      ],
+      [
+        "Dos",
+        0.5,
+        0.495
+      ],
+      [
+        "Respiration",
+        0.765,
+        0.65
+      ],
+      [
+        "Renforcement",
+        0.27,
+        0.64
+      ],
+      [
+        "Découvrir",
+        0.5,
+        0.81
+      ]
+    ]
+  },
+  "mats": {
+    "original": {
+      "name": "Tapis original",
+      "size": 0.385,
+      "zones": [
+        [
+          "Étirements",
+          0.505,
+          0.185
+        ],
+        [
+          "Relaxation",
+          0.24,
+          0.36
+        ],
+        [
+          "Éléments",
+          0.755,
+          0.36
+        ],
+        [
+          "Dos",
+          0.5,
+          0.495
+        ],
+        [
+          "Respiration",
+          0.765,
+          0.65
+        ],
+        [
+          "Renforcement",
+          0.245,
+          0.65
+        ],
+        [
+          "Découvrir",
+          0.505,
+          0.81
+        ]
+      ]
+    },
+    "street": {
+      "name": "Mama Shelter · Street",
+      "size": 0.266,
+      "zones": null
+    },
+    "pop": {
+      "name": "Mama Shelter · Pop Art",
+      "size": 0.258,
+      "zones": null
+    },
+    "neon": {
+      "name": "Mama Shelter · Néon",
+      "size": 0.261,
+      "zones": null
+    },
+    "shonen": {
+      "name": "Manga · Shōnen Energy",
+      "size": 0.247,
+      "zones": null
+    },
+    "zen": {
+      "name": "Manga · Zen Manga",
+      "size": 0.247,
+      "zones": null
+    },
+    "tokyo": {
+      "name": "Manga · Tokyo Pop",
+      "size": 0.247,
+      "zones": null
+    },
+    "palace": {
+      "name": "Palace · Bleu nuit & Or",
+      "size": 0.398,
+      "zones": null
+    }
+  },
+  "styles": {
+    "ceramic": "Céramique · version 293",
+    "relief": "Bas-relief",
+    "gravure": "Gravure contemporaine",
+    "bauhaus": "Bauhaus",
+    "artdeco": "Émail Art déco",
+    "movement": "Mouvement & Matière",
+    "artistes": "Artistes en résidence",
+    "afterhours": "After Hours",
+    "shonen": "Shōnen Energy",
+    "zen": "Zen Manga",
+    "tokyo": "Tokyo Pop",
+    "palace": "Palace · Porcelaine & Or"
+  }
+}
