@@ -1,0 +1,9 @@
+3D model source: Mint Modeler free 3D model library (https://mint.gg/free-3d-models), CC0 1.0 Universal. Original names and source URLs:
+https://mint.gg/free-3d-models/tabby-house-cat
+https://mint.gg/free-3d-models/red-fox
+https://mint.gg/free-3d-models/veiled-chameleon
+https://mint.gg/free-3d-models/yellow-seahorse
+https://mint.gg/free-3d-models/hovering-hummingbird
+https://mint.gg/free-3d-models/gorilla
+https://mint.gg/free-3d-models/meerkat-standing
+Tonic Carpet modifications: polygon reduction, resized textures, original base and animation presentation; thumbnails rendered from modified meshes. Models have static meshes, no rig.
