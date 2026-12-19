@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="fr"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#071d22"><title>Tonic Carpet · V357 · Simulation tapis 3D</title>
+<link rel="icon" type="image/png" href="./assets/icon-32.png">
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#10292c;color:#fff4db;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}#stage{position:relative;width:100%;height:100dvh;isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 50% 35%,#7b6959,#3b2e26 72%,#241c18)}canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}.brand{position:absolute;top:max(13px,env(safe-area-inset-top));left:12px;right:12px;text-align:center;z-index:5;pointer-events:none;text-shadow:0 2px 6px #000b}.brand h1{font-size:clamp(16px,4.0vw,24px);letter-spacing:.24em;font-weight:650;margin:0;color:#ffedc9}.brand p{margin:4px 0;font-size:12px;color:#e9d8bd}.brand a{pointer-events:auto;position:absolute;left:0;top:3px;color:#fff3dc;font-size:12px;text-decoration:none;padding:8px 10px;border:1px solid #d5bb8b6b;border-radius:20px;background:#10282bba}.brand a:focus-visible,button:focus-visible{outline:2px solid #bdefff;outline-offset:3px}#labels{position:absolute;inset:0;pointer-events:none;z-index:3}.zone{position:absolute;transform:translate(-50%,-10%);border:1px solid #dec08a;background:#102b2de8;border-radius:24px;color:#fff2d6;padding:6px 9px;white-space:nowrap;line-height:1.15;font-size:clamp(11px,2.9vw,14px);font-weight:650;box-shadow:0 3px 6px #0007;cursor:pointer;pointer-events:auto;min-width:42px;touch-action:manipulation}.zone.loading{opacity:.58}.zone.failed{opacity:.45;border-color:#dfa574}.zone[hidden]{display:none!important}.zone.selected{background:#e6c997;color:#1b342f}.toolbar{z-index:6;position:absolute;bottom:max(12px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(94%,450px);padding:10px;border:1px solid #a68e60;background:#102a2deb;backdrop-filter:blur(10px);border-radius:19px;box-shadow:0 8px 20px #0007;display:grid;gap:8px}.row{display:flex;gap:6px}button.toolbar-btn,select{font:600 14px system-ui;color:#fff3db;background:#254443;border:1px solid #a08a60;border-radius:12px;padding:10px;min-height:42px;cursor:pointer}select{width:100%}button.toolbar-btn{flex:1;white-space:nowrap}button.toolbar-btn.active{background:#e1c28d;color:#20382e}button:disabled,select:disabled{opacity:.5;cursor:default}#status{margin:0;text-align:center;font-size:12px;color:#e5d4b8;min-height:15px}#help{margin:0;text-align:center;font-size:11px;color:#c9b895}#failure{position:absolute;inset:0;place-content:center;justify-items:center;gap:12px;text-align:center;background:#0d2527;padding:24px;z-index:10}#failure[hidden]{display:none}#failure:not([hidden]){display:grid}#failure h2{font-size:21px;margin:0}#failure p{font-size:14px;max-width:320px;line-height:1.5;margin:0;color:#e9d8bd}#failure a{color:#fff3dc;border:1px solid #d3b678;padding:10px 14px;border-radius:14px;text-decoration:none}.load-poster{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;color:#fff4de;font-size:14px;background:radial-gradient(ellipse at center,#674e3d,#261e17);z-index:1}.load-poster img{max-width:55vw;max-height:68vh;box-shadow:0 9px 28px #0009;border-radius:12px}.load-poster[hidden]{display:none!important}
+@media(min-width:650px){.brand a{left:max(5px,calc((100vw - 600px)/2))}.zone{font-size:14px}}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head><body><main id="stage">
+<div id="loadPoster" class="load-poster"><img src="./assets/reference.jpg" alt="Tapis Tonic Carpet"></div>
+<div class="brand"><a href="./index.html">Application</a><h1>TONIC CARPET</h1><p>V357 · Simulation 3D</p></div>
+<div id="labels" aria-label="Zones du tapis"></div>
+<div class="toolbar" id="toolbar">
+<select aria-label="Point de vue" id="zone"><option value="all">Vue du tapis</option></select>
+<div class="row"><button id="motion" class="toolbar-btn" disabled>Animer</button><button id="reset" class="toolbar-btn" disabled>Recentrer</button><button id="rotate" class="toolbar-btn" disabled>Rotation</button></div>
+<p id="status" role="status">Préparation du tapis…</p><p id="help">Glisse pour tourner · pince pour zoomer</p>
+</div>
+<section id="failure" hidden><h2>Mode 3D indisponible</h2><p>Ton navigateur n'a pas pu démarrer la 3D. La collection V356 peut afficher un aperçu animé de chaque personnage.</p><a href="./macadam-collection-356.html">Ouvrir la collection V356</a><a href="./index.html">Retour à l’application</a></section>
+</main><script type="module">
+const $=id=>document.getElementById(id),stage=$('stage'),status=$('status');
+const entries=[
+ {key:'stretch',label:'Étirements',radius:.69,height:1.02,x:0,z:-4.42,pose:.25},
+ {key:'relax',label:'Relaxation',radius:.69,height:.55,x:-1.27,z:-2.03,pose:.20},
+ {key:'elements',label:'Éléments',radius:.79,height:.79,x:1.27,z:-2.03,pose:.32},
+ {key:'strength',label:'Renforcement',radius:.69,height:.85,x:0,z:0,pose:.42},
+ {key:'dos',label:'Dos',radius:1.10,height:.48,x:-1.28,z:2.03,pose:.35},
+ {key:'breath',label:'Respiration',radius:.69,height:.88,x:1.28,z:2.03,pose:.25},
+ {key:'discover',label:'Découvrir',radius:.75,height:.84,x:0,z:4.45,pose:.30}
+].map(e=>({...e,base:e.key==='strength'?'./assets/human355/squat-brand':'./assets/human356/'+e.key,loaded:false,failed:false,root:null,mixer:null,duration:0}));
+let T,renderer,camera,controls,scene,loader,stoneMaterial,copper,selected='all',playAll=false,playing=false,rotating=false,needed=true,loaded=0,failed=0,last=0,transition=null,contextLost=false;
+for(const e of entries){const opt=document.createElement('option');opt.value=e.key;opt.textContent=e.label;$('zone').append(opt);const label=document.createElement('button');label.type='button';label.className='zone loading';label.textContent=e.label;label.dataset.key=e.key;label.setAttribute('aria-label','Afficher '+e.label);label.hidden=true;label.onclick=()=>focus(e.key);$('labels').append(label);e.labelEl=label}
+function progress(){const n=entries.length;if(loaded+failed<n){status.textContent='Figurines chargées : '+loaded+'/'+n+(failed?' · '+failed+' indisponible(s)':'');return}
+ if(failed){status.textContent=loaded+'/'+n+' figurines · '+failed+' non chargée(s)';return}
+ if(selected==='all'){status.textContent=playAll?'Animations des sept figurines':'7 figurines 3D · sélectionne un personnage'}else{const e=entries.find(x=>x.key===selected);status.textContent=e.label+(playing?' · animation 3D':' · posture fixe')}}
+function renderSoon(){needed=true}
+function getHome(){const narrow=stage.clientWidth/stage.clientHeight<.68;return {p:new T.Vector3(narrow?.8:5.7,narrow?14.9:15.5,narrow?14.0:14.7),g:new T.Vector3(0,.35,0)}}
+function cameraTo(p,g){transition={from:camera.position.clone(),to:p.clone(),old:controls.target.clone(),target:g.clone(),start:performance.now()};controls.enabled=false;needed=true}
+function resetPose(e){if(e.mixer&&e.duration)e.mixer.setTime(Math.min(e.duration-.002,e.duration*e.pose))}
+function focus(key,immediate=false){if(!T||contextLost)return;const e=entries.find(v=>v.key===key);if(key!=='all'&&!e)return;selected=key;$('zone').value=key;controls.autoRotate=false;rotating=false;$('rotate').classList.remove('active');$('rotate').textContent='Rotation';playAll=false;playing=!!e;
+ for(const a of entries){a.labelEl.classList.toggle('selected',a.key===key);resetPose(a)}
+ let p,g;if(e){const d=e.key==='dos'?4.4:e.key==='relax'?3.25:4.15;p=new T.Vector3(e.x+d*.48,.18+e.height+d*.27,e.z+d*.85);g=new T.Vector3(e.x,.18+e.height,e.z)}
+ else{({p,g}=getHome())}
+ if(immediate){camera.position.copy(p);controls.target.copy(g);controls.update();renderSoon()}else cameraTo(p,g)
+ $('motion').textContent=e?'Pause':'Animer';$('motion').classList.toggle('active',!!e);progress()}
+$('zone').onchange=e=>focus(e.target.value);
+$('reset').onclick=()=>focus('all');
+$('motion').onclick=()=>{if(selected==='all'){playAll=!playAll;$('motion').textContent=playAll?'Pause':'Animer';$('motion').classList.toggle('active',playAll)}else{playing=!playing;$('motion').textContent=playing?'Pause':'Animer';$('motion').classList.toggle('active',playing)}progress();renderSoon()};
+$('rotate').onclick=()=>{rotating=!rotating;controls.autoRotate=rotating;$('rotate').classList.toggle('active',rotating);$('rotate').textContent=rotating?'Arrêter':'Rotation';renderSoon()};
+function makeBase(e){const group=new T.Group();group.position.set(e.x,.19,e.z);const lathe=(rows,mat)=>{const a=new T.Mesh(new T.LatheGeometry(rows.map(p=>new T.Vector2(...p)),48),mat);a.castShadow=true;a.receiveShadow=true;group.add(a)};
+ lathe([[0,-.139],[.65,-.139],[.68,-.135],[.69,-.12],[.69,-.085],[.68,-.073]],copper);
+ lathe([[.665,-.082],[.677,-.073],[.677,-.017],[.670,-.003],[.657,0]],stoneMaterial);
+ const top=new T.Mesh(new T.CircleGeometry(.659,48),stoneMaterial);top.rotation.x=-Math.PI/2;top.receiveShadow=true;group.add(top);group.scale.set(e.radius/.69,1,e.radius/.69);scene.add(group);return group}
+function placeLabel(e){if(!e.root)return;let p=new T.Vector3(e.x,.17,e.z+e.radius*.84);p.project(camera);const visible=p.z<1&&p.z>-1&&p.x>-.98&&p.x<.98&&p.y>-.84&&p.y<.92&&(selected==='all'||selected===e.key);e.labelEl.hidden=!visible;if(visible){e.labelEl.style.left=((p.x+1)*50)+'%';e.labelEl.style.top=((1-p.y)*50)+'%'}}
+async function loadOne(e){try{const g=await loader.loadAsync(e.base+'-mobile.glb');if(contextLost)return;const m=g.scene;m.position.set(e.x,.19,e.z+(e.key==='dos'?.28:0));m.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false}});scene.add(m);e.model=m;const clip=g.animations[0];if(clip){e.mixer=new T.AnimationMixer(m);e.duration=clip.duration;e.mixer.clipAction(clip).play();resetPose(e)}e.loaded=true;loaded++;e.labelEl.classList.remove('loading');progress();renderSoon()}catch(err){console.error('Modèle',e.key,err);e.failed=true;failed++;e.labelEl.classList.add('failed');e.labelEl.title='Modèle 3D indisponible';progress();renderSoon()}}
+async function start(){
+ try{
+ T=await import('three');const [{OrbitControls},{GLTFLoader},{MeshoptDecoder}]=await Promise.all([import('three/addons/controls/OrbitControls.js'),import('three/addons/loaders/GLTFLoader.js'),import('three/addons/libs/meshopt_decoder.module.js')]);
+ scene=new T.Scene();scene.background=new T.Color(0x5d493b);camera=new T.PerspectiveCamera(39,1,.05,110);
+ renderer=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(1.4,devicePixelRatio||1));renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.04;renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;stage.prepend(renderer.domElement);
+ scene.add(new T.HemisphereLight(0xfffaf0,0x89796d,2.05));
+ const key=new T.DirectionalLight(0xfff0df,2.6);key.position.set(-7,13,8);key.castShadow=true;key.shadow.mapSize.set(1024,1024);key.shadow.camera.left=-8;key.shadow.camera.right=8;key.shadow.camera.top=9;key.shadow.camera.bottom=-9;key.shadow.camera.near=.1;key.shadow.camera.far=35;key.shadow.normalBias=.018;scene.add(key);
+ const fill=new T.DirectionalLight(0xdbefff,1.30);fill.position.set(6,9,-7);scene.add(fill);
+ const floor=new T.Mesh(new T.PlaneGeometry(200,200),new T.MeshStandardMaterial({color:0x5d493b,roughness:.72}));floor.rotation.x=-Math.PI/2;floor.position.y=-.065;floor.receiveShadow=true;scene.add(floor);
+ const matBottom=new T.Mesh(new T.BoxGeometry(4.8,.065,13.5),new T.MeshStandardMaterial({color:0x0b3038,roughness:.88}));matBottom.position.y=-.015;matBottom.receiveShadow=true;scene.add(matBottom);
+ const texLoader=new T.TextureLoader();const matTex=texLoader.load('./assets/reference.jpg',renderSoon);matTex.colorSpace=T.SRGBColorSpace;matTex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
+ const matSurface=new T.Mesh(new T.PlaneGeometry(4.8,13.5),new T.MeshStandardMaterial({map:matTex,color:0xffffff,roughness:.84}));matSurface.rotation.x=-Math.PI/2;matSurface.position.y=.019;matSurface.receiveShadow=true;scene.add(matSurface);
+ const stoneTex=texLoader.load('./assets/animals351/marbre-vert.jpg',renderSoon);stoneTex.colorSpace=T.SRGBColorSpace;stoneTex.anisotropy=4;stoneMaterial=new T.MeshPhysicalMaterial({map:stoneTex,color:0xffffff,roughness:.28,clearcoat:.45});copper=new T.MeshPhysicalMaterial({color:0xb9845c,metalness:.65,roughness:.29,clearcoat:.22});
+ for(const e of entries)e.root=makeBase(e);
+ controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.dampingFactor=.085;controls.enablePan=false;controls.minDistance=2;controls.maxDistance=36;controls.maxPolarAngle=Math.PI*.48;controls.minPolarAngle=.07;controls.autoRotateSpeed=.9;controls.addEventListener('change',renderSoon);
+ const resize=()=>{const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();renderSoon()};new ResizeObserver(resize).observe(stage);resize();focus('all',true);
+ $('loadPoster').hidden=true;$('motion').disabled=$('reset').disabled=$('rotate').disabled=false;
+ loader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+ renderer.domElement.addEventListener('webglcontextlost',event=>{event.preventDefault();contextLost=true;$('failure').hidden=false});
+ let down=null;const ray=new T.Raycaster(),ground=new T.Plane(new T.Vector3(0,1,0),-.19);
+ renderer.domElement.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY};if(transition){transition=null;controls.enabled=true}});
+ renderer.domElement.addEventListener('pointerup',e=>{if(!down)return;const d=Math.hypot(e.clientX-down.x,e.clientY-down.y);down=null;if(d>7||transition)return;const r=renderer.domElement.getBoundingClientRect();ray.setFromCamera(new T.Vector2((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1),camera);const v=new T.Vector3();if(!ray.ray.intersectPlane(ground,v))return;const nearest=entries.map(a=>[a,Math.hypot(a.x-v.x,a.z-v.z)]).sort((a,b)=>a[1]-b[1])[0];if(nearest&&nearest[1]<nearest[0].radius*1.2)focus(nearest[0].key)});
+ function frame(t){requestAnimationFrame(frame);if(document.hidden||contextLost)return;const dt=Math.min(.05,(t-(last||t))/1000);last=t;
+ let active=false;if(transition){const u=Math.min(1,(t-transition.start)/530),s=u*u*(3-2*u);camera.position.lerpVectors(transition.from,transition.to,s);controls.target.lerpVectors(transition.old,transition.target,s);active=true;if(u>=1){transition=null;controls.enabled=true}}
+ for(const a of entries)if(a.mixer&&((selected==='all'&&playAll)||(selected===a.key&&playing))){a.mixer.update(dt);active=true}
+ controls.update();if(active||needed||rotating){renderer.render(scene,camera);entries.forEach(placeLabel);needed=false}}
+ requestAnimationFrame(frame);
+ // Sequential workers keep downloads and decoding light on iPhones.
+ const queue=[...entries];async function worker(){while(queue.length&&!contextLost){const e=queue.shift();await loadOne(e)}}await Promise.all([worker(),worker()]);progress();
+ }catch(err){console.error(err);contextLost=true;$('failure').hidden=false}
+}
+start();
+</script></body></html>
