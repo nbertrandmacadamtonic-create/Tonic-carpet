@@ -47,6 +47,7 @@ export function mountPreview(button) {
     renderer.domElement.className = 'tcDiscover3DCanvas';
     renderer.domElement.setAttribute('aria-hidden', 'true');
     button.append(renderer.domElement);
+    button.classList.add('tcDiscover3DReady');
     const render = time => {
       if (disposed) return;
       frame = requestAnimationFrame(render);
@@ -61,5 +62,6 @@ export function mountPreview(button) {
     cancelAnimationFrame(frame);
     renderer?.dispose();
     renderer?.domElement.remove();
+    button.classList.remove('tcDiscover3DReady');
   };
 }
