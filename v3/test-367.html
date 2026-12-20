@@ -1302,7 +1302,7 @@ function tc367Backdrop(ctx,thumb){
  const bg=ctx.createLinearGradient(0,0,900,330);bg.addColorStop(0,'#06212b');bg.addColorStop(.6,'#031821');bg.addColorStop(1,'#041d28');ctx.fillStyle=bg;ctx.fillRect(0,0,900,330);
  for(let row=0;row<8;row++){for(let x=0;x<900;x+=8){
   const y=188+row*7+Math.sin(x/95+row*.16)*29+Math.sin(x/180)*15;
-  ctx.fillStyle='rgba(181,139,220,'+(.065+row*.008)+')';ctx.beginPath();ctx.arc(x,y,thumb?1.5:1.05,0,Math.PI*2);ctx.fill()
+  ctx.fillStyle='rgba(181,139,220,'+(.105+row*.010)+')';ctx.beginPath();ctx.arc(x,y,thumb?1.5:1.05,0,Math.PI*2);ctx.fill()
  }}
  const mat=ctx.createLinearGradient(0,264,0,322);mat.addColorStop(0,'rgba(161,117,214,.14)');mat.addColorStop(1,'rgba(71,55,123,.32)');
  ctx.fillStyle=mat;ctx.strokeStyle='rgba(190,147,238,.56)';ctx.lineWidth=1.5;
@@ -1316,7 +1316,7 @@ function tc338Render(canvas,key,time,duration=120){
  if(set.state==='loading'){for(const pending of tc339Pending.keys())if(!pending.isConnected)tc339Pending.delete(pending);tc339Pending.set(canvas,[key,time,duration]);ctx.restore();return phase.cue}
  if(set.state!=='ready'){ctx.restore();return phase.cue}
  const sprite=tc367Sprite(key),[sx,sy,sw,sh]=sprite.box;
- const fit=thumb?{x:70,y:42,w:780,h:218}:{x:227,y:62,w:645,h:208};
+ const fit=thumb?{x:70,y:42,w:780,h:218}:{x:195,y:34,w:680,h:245};
  const scale=Math.min(fit.w/sw,fit.h/sh),dw=sw*scale,dh=sh*scale,dx=fit.x+(fit.w-dw)/2,dy=fit.y+(fit.h-dh)/2;
  ctx.shadowColor='rgba(179,122,238,.7)';ctx.shadowBlur=thumb?9:15;
  ctx.drawImage(sprite.body,sx,sy,sw,sh,dx,dy,dw,dh);ctx.shadowBlur=0;
@@ -1324,8 +1324,8 @@ function tc338Render(canvas,key,time,duration=120){
  if(!thumb){
   const name=tc338Rows.concat(tc343Rows).find(row=>row[1]===key)?.[0]||'Exercice';
   const words=name.split(' '),lines=[],max=17;let line='';for(const word of words){if((line+' '+word).trim().length>max&&line){lines.push(line);line=word}else line=(line+' '+word).trim()}if(line)lines.push(line);
-  ctx.font='25px Georgia, serif';ctx.fillStyle='#efe5d2';ctx.textAlign='left';lines.slice(0,3).forEach((value,i)=>ctx.fillText(value,35,48+i*28,185));
-  const y=58+Math.min(2,lines.length-1)*28;ctx.fillStyle='#b981e7';ctx.fillRect(36,y,83,2);
+  ctx.font='31px Georgia, serif';ctx.fillStyle='#efe5d2';ctx.textAlign='left';lines.slice(0,3).forEach((value,i)=>ctx.fillText(value,35,53+i*33,195));
+  const y=64+Math.min(2,lines.length-1)*33;ctx.fillStyle='#b981e7';ctx.fillRect(36,y,83,2);
  }
  ctx.restore();return phase.cue;
 }
