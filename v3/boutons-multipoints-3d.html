@@ -81,7 +81,8 @@ function updateDots(card){
 }
 for(const [name,url] of entries){
  const article=document.createElement('article');article.className='card';article.innerHTML=`<canvas class="view" aria-label="${name} : personnage 3D, glisser pour le tourner"></canvas><h2>${name}</h2><span class="state" role="status">Chargement du modèle 3D…</span><div class="bar"><button type="button">Recentrer</button></div>`;root.append(article);
- const canvas=article.querySelector('canvas'),status=article.querySelector('.state'),scene=makeScene(canvas);
+ const canvas=article.querySelector('canvas'),status=article.querySelector('.state');let scene;
+ try{scene=makeScene(canvas)}catch(err){status.textContent='WebGL indisponible sur cet appareil';console.warn('Tonic Carpet 3D',err);continue}
  const card={canvas,status,scene,angle:0,drag:false,lastX:0,visible:true,mixer:null,picks:null};cards.push(card);
  canvas.addEventListener('pointerdown',e=>{card.drag=true;card.lastX=e.clientX;canvas.setPointerCapture(e.pointerId)});
  canvas.addEventListener('pointermove',e=>{if(card.drag){card.angle+=(e.clientX-card.lastX)*.012;card.lastX=e.clientX}});
