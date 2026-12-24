@@ -35,7 +35,7 @@ export function mountPreviews(mat){
   renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.45;renderer.autoClear=false;
   const camera=new THREE.OrthographicCamera(-.65,.65,.65,-.65,.01,10);camera.position.set(0,0,3);camera.lookAt(0,0,0);
   const views=buttons.map(({button,model},i)=>{
-   const scene=new THREE.Scene(),copy=model.clone(true);copy.position.y=-.51;scene.add(copy);
+   const scene=new THREE.Scene(),copy=model.clone(true);copy.rotation.x=Math.PI/2;copy.position.y=-.51;scene.add(copy);
    scene.add(new THREE.AmbientLight(0xffffff,2.1));
    const key=new THREE.DirectionalLight(0xffe6c1,2.7);key.position.set(-2,3,4);scene.add(key);
    const fill=new THREE.DirectionalLight(0xa6e9ff,1.3);fill.position.set(2,1,-1);scene.add(fill);
@@ -69,7 +69,7 @@ export async function makeAnimal(label){
  const scene=await modelSource(),original=scene.getObjectByName('ornament_'+key);
  if(!original)throw Error('Modèle Noël indisponible : '+key);
  const holder=new THREE.Group(),model=original.clone(true);
- model.position.y=-.51;holder.add(model);holder.userData.christmasKey=key;
+ model.rotation.x=Math.PI/2;model.position.y=-.51;holder.add(model);holder.userData.christmasKey=key;
  return holder;
 }
 export function animate(model,label,t,engaged=false){
