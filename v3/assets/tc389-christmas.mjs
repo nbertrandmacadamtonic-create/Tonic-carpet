@@ -49,10 +49,11 @@ export function mountPreviews(mat){
    if(!width||!height)return;
    if(canvas.width!==Math.round(width*dpr)||canvas.height!==Math.round(height*dpr))renderer.setSize(width,height,false);
    try{renderer.setScissorTest(false);renderer.clear();renderer.setScissorTest(true);
-   const bounds=mat.getBoundingClientRect();
+   const bounds=canvas.getBoundingClientRect();
    for(const {button,scene,copy,i} of views){
     const r=button.getBoundingClientRect();if(!r.width||!r.height)continue;
-    const x=Math.round((r.left-bounds.left)*dpr),y=Math.round((bounds.bottom-r.bottom)*dpr),w=Math.round(r.width*dpr),h=Math.round(r.height*dpr);
+    // Three.js applies renderer.pixelRatio to viewport/scissor coordinates itself.
+    const x=Math.round(r.left-bounds.left),y=Math.round(bounds.bottom-r.bottom),w=Math.round(r.width),h=Math.round(r.height);
     copy.rotation.y=Math.sin(now*.00048+i*.55)*.48;copy.rotation.z=Math.sin(now*.00073+i)*.025;
     renderer.setViewport(x,y,w,h);renderer.setScissor(x,y,w,h);renderer.render(scene,camera);
    }
