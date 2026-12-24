@@ -14,6 +14,9 @@ function modelSource(){
 export function thumbs(){return Object.fromEntries(entries.map(([,key])=>[key,new URL('./christmas389/'+key+'.webp?v=389b',import.meta.url).href]));}
 export function mountPreviews(mat){
  activePreview?.stop();
+ const debug=new URLSearchParams(location.search).has('debug3d');
+ const report=message=>{if(!debug)return;let note=mat.querySelector('#tcChristmasDebug');if(!note){note=document.createElement('output');note.id='tcChristmasDebug';note.style.cssText='position:absolute;z-index:5;left:8px;top:8px;max-width:95%;padding:5px;background:#08252bee;color:#fff;font:12px system-ui';mat.append(note)}note.textContent=message};
+ report('3D : chargement du modèle');
  const session={stopped:false,ready:false,renderer:null,canvas:null,frame:0,stop(){
   if(this.stopped)return;this.stopped=true;cancelAnimationFrame(this.frame);
   mat.classList.remove('tcChristmasLive');mat.removeAttribute('aria-description');this.canvas?.remove();this.renderer?.dispose();
@@ -22,10 +25,12 @@ export function mountPreviews(mat){
  activePreview=session;
  modelSource().then(sourceScene=>{
   if(session.stopped)return;
+  report('3D : modèle chargé');
   const buttons=entries.map(([label,key])=>({button:[...mat.querySelectorAll('button[data-zone]')].find(b=>b.dataset.zone===label),model:sourceScene.getObjectByName('ornament_'+key)}));
   if(buttons.some(({button,model})=>!button||!model))throw Error('Modèles de Noël incomplets');
   const canvas=document.createElement('canvas');canvas.className='tcChristmasCanvas';canvas.setAttribute('aria-hidden','true');mat.append(canvas);session.canvas=canvas;
   const renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'low-power'});session.renderer=renderer;
+  report('3D : contexte WebGL créé');
   renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));renderer.outputColorSpace=THREE.SRGBColorSpace;
   renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.45;renderer.autoClear=false;
   const camera=new THREE.OrthographicCamera(-.65,.65,.65,-.65,.01,10);camera.position.set(0,0,3);camera.lookAt(0,0,0);
@@ -51,11 +56,11 @@ export function mountPreviews(mat){
     copy.rotation.y=Math.sin(now*.00048+i*.55)*.48;copy.rotation.z=Math.sin(now*.00073+i)*.025;
     renderer.setViewport(x,y,w,h);renderer.setScissor(x,y,w,h);renderer.render(scene,camera);
    }
-   if(!session.ready){session.ready=true;mat.classList.add('tcChristmasLive');mat.setAttribute('aria-description','Boutons de Noël animés en trois dimensions')}
-   }catch(e){console.warn('Rendu Noël 3D',e);session.stop()}
+   if(!session.ready){session.ready=true;mat.classList.add('tcChristmasLive');mat.setAttribute('aria-description','Boutons de Noël animés en trois dimensions');report('3D : rendu actif')}
+   }catch(e){console.warn('Rendu Noël 3D',e);session.stop();report('3D : '+e.message)}
   };
   session.frame=requestAnimationFrame(draw);
- }).catch(e=>{console.warn('Aperçu Noël 3D',e);session.stop()});
+ }).catch(e=>{console.warn('Aperçu Noël 3D',e);session.stop();report('3D : '+e.message)});
  return ()=>session.stop();
 }
 export async function makeAnimal(label){
