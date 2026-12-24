@@ -580,7 +580,7 @@ let tcAnimalModule=null,tcAnimalLoad=null,tcAnimalPreviewQueue=Promise.resolve()
 let tcRealModule=null,tcRealLoad=null,tcMineralModule=null,tcMineralLoad=null,tcMacadamModule=null,tcMacadamLoad=null,tcChristmasModule=null,tcChristmasLoad=null;
 const tcIsAnimalStyle=s=>s==='animal_sculpture'||s==='animal_pop'||s==='animal_real'||s==='animal_mineral'||s==='macadam_3d'||s==='christmas_3d';
 async function tcEnsureStyle(style){
- if(style==='christmas_3d'){try{if(!tcChristmasLoad)tcChristmasLoad=import('./assets/tc389-christmas.mjs').then(m=>(tcChristmasModule=m)).catch(e=>{tcChristmasLoad=null;throw e});await tcChristmasLoad;tcStyleArt[style]=tcChristmasModule.thumbs();return true}catch(e){console.warn('Collection Noël 3D',e);return false}}
+ if(style==='christmas_3d'){try{if(!tcChristmasLoad)tcChristmasLoad=import('./assets/tc389-christmas.mjs?v=389b').then(m=>(tcChristmasModule=m)).catch(e=>{tcChristmasLoad=null;throw e});await tcChristmasLoad;tcStyleArt[style]=tcChristmasModule.thumbs();return true}catch(e){console.warn('Collection Noël 3D',e);return false}}
  if(style==='macadam_3d'){try{if(!tcMacadamLoad)tcMacadamLoad=import('./assets/tc353-macadam.mjs').then(m=>(tcMacadamModule=m)).catch(e=>{tcMacadamLoad=null;throw e});await tcMacadamLoad;tcStyleArt[style]=tcMacadamModule.thumbs();return true}catch(e){console.warn('Collection Macadam 3D',e);return false}}
  if(style==='animal_mineral'){
   try{if(!tcMineralLoad)tcMineralLoad=import('./assets/tc352-polished-ar.mjs').then(m=>(tcMineralModule=m)).catch(e=>{tcMineralLoad=null;throw e});await tcMineralLoad;tcStyleArt[style]=tcMineralModule.thumbs();return true}catch(e){console.warn('Collection Minéral',e);return false}

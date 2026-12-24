@@ -10,7 +10,7 @@ function modelSource(){
  if(!source)source=new GLTFLoader().loadAsync(new URL('./christmas389/christmas-buttons.glb',import.meta.url).href).then(g=>g.scene).catch(e=>{source=null;throw e});
  return source;
 }
-export function thumbs(){return Object.fromEntries(entries.map(([,key])=>[key,new URL('./christmas389/'+key+'.webp',import.meta.url).href]));}
+export function thumbs(){return Object.fromEntries(entries.map(([,key])=>[key,new URL('./christmas389/'+key+'.webp?v=389b',import.meta.url).href]));}
 export async function makeAnimal(label){
  const key=entries.find(([name])=>name===label)?.[1];if(!key)throw Error('Bouton Noël inconnu');
  const scene=await modelSource(),original=scene.getObjectByName('ornament_'+key);
