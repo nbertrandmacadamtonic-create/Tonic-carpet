@@ -6,11 +6,57 @@ const entries=[
  ['Dos','dos'],['Respiration','breath'],['Renforcement','strength'],['Découvrir','discover']
 ];
 let source=null;
+let activePreview=null;
 function modelSource(){
  if(!source)source=new GLTFLoader().loadAsync(new URL('./christmas389/christmas-buttons.glb',import.meta.url).href).then(g=>g.scene).catch(e=>{source=null;throw e});
  return source;
 }
 export function thumbs(){return Object.fromEntries(entries.map(([,key])=>[key,new URL('./christmas389/'+key+'.webp?v=389b',import.meta.url).href]));}
+export function mountPreviews(mat){
+ activePreview?.stop();
+ const session={stopped:false,renderer:null,canvas:null,frame:0,stop(){
+  if(this.stopped)return;this.stopped=true;cancelAnimationFrame(this.frame);
+  mat.classList.remove('tcChristmasLive');this.canvas?.remove();this.renderer?.dispose();
+  if(activePreview===this)activePreview=null;
+ }};
+ activePreview=session;
+ modelSource().then(sourceScene=>{
+  if(session.stopped)return;
+  const buttons=entries.map(([label,key])=>({button:[...mat.querySelectorAll('button[data-zone]')].find(b=>b.dataset.zone===label),model:sourceScene.getObjectByName('ornament_'+key)}));
+  if(buttons.some(({button,model})=>!button||!model))throw Error('Modèles de Noël incomplets');
+  const canvas=document.createElement('canvas');canvas.className='tcChristmasCanvas';canvas.setAttribute('aria-hidden','true');mat.append(canvas);session.canvas=canvas;
+  const renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'low-power'});session.renderer=renderer;
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));renderer.outputColorSpace=THREE.SRGBColorSpace;
+  renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.45;renderer.autoClear=false;
+  const camera=new THREE.OrthographicCamera(-.65,.65,.65,-.65,.01,10);camera.position.set(0,0,3);camera.lookAt(0,0,0);
+  const views=buttons.map(({button,model},i)=>{
+   const scene=new THREE.Scene(),copy=model.clone(true);copy.position.y=-.51;scene.add(copy);
+   scene.add(new THREE.AmbientLight(0xffffff,2.1));
+   const key=new THREE.DirectionalLight(0xffe6c1,2.7);key.position.set(-2,3,4);scene.add(key);
+   const fill=new THREE.DirectionalLight(0xa6e9ff,1.3);fill.position.set(2,1,-1);scene.add(fill);
+   return {button,scene,copy,i};
+  });
+  mat.classList.add('tcChristmasLive');
+  const draw=now=>{
+   if(session.stopped)return;
+   session.frame=requestAnimationFrame(draw);
+   if(mat.hidden||!mat.isConnected||document.hidden)return;
+   const dpr=renderer.getPixelRatio(),width=mat.clientWidth,height=mat.clientHeight;
+   if(!width||!height)return;
+   if(canvas.width!==Math.round(width*dpr)||canvas.height!==Math.round(height*dpr))renderer.setSize(width,height,false);
+   renderer.setScissorTest(false);renderer.clear();renderer.setScissorTest(true);
+   const bounds=mat.getBoundingClientRect();
+   for(const {button,scene,copy,i} of views){
+    const r=button.getBoundingClientRect();if(!r.width||!r.height)continue;
+    const x=Math.round((r.left-bounds.left)*dpr),y=Math.round((bounds.bottom-r.bottom)*dpr),w=Math.round(r.width*dpr),h=Math.round(r.height*dpr);
+    copy.rotation.y=Math.sin(now*.00048+i*.55)*.48;copy.rotation.z=Math.sin(now*.00073+i)*.025;
+    renderer.setViewport(x,y,w,h);renderer.setScissor(x,y,w,h);renderer.render(scene,camera);
+   }
+  };
+  session.frame=requestAnimationFrame(draw);
+ }).catch(e=>{console.warn('Aperçu Noël 3D',e);session.stop()});
+ return ()=>session.stop();
+}
 export async function makeAnimal(label){
  const key=entries.find(([name])=>name===label)?.[1];if(!key)throw Error('Bouton Noël inconnu');
  const scene=await modelSource(),original=scene.getObjectByName('ornament_'+key);
@@ -26,5 +72,6 @@ export function animate(model,label,t,engaged=false){
  model.position.y=.016*Math.sin(t*1.1);
 }
 export function releaseAll(){
+ if(activePreview)return;
  if(source){source.then(scene=>{scene.traverse(o=>{if(o.isMesh){o.geometry?.dispose();for(const m of Array.isArray(o.material)?o.material:[o.material])m?.dispose()}})}).catch(()=>{});source=null}
 }
