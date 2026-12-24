@@ -14,9 +14,9 @@ function modelSource(){
 export function thumbs(){return Object.fromEntries(entries.map(([,key])=>[key,new URL('./christmas389/'+key+'.webp?v=389b',import.meta.url).href]));}
 export function mountPreviews(mat){
  activePreview?.stop();
- const session={stopped:false,renderer:null,canvas:null,frame:0,stop(){
+ const session={stopped:false,ready:false,renderer:null,canvas:null,frame:0,stop(){
   if(this.stopped)return;this.stopped=true;cancelAnimationFrame(this.frame);
-  mat.classList.remove('tcChristmasLive');this.canvas?.remove();this.renderer?.dispose();
+  mat.classList.remove('tcChristmasLive');mat.removeAttribute('aria-description');this.canvas?.remove();this.renderer?.dispose();
   if(activePreview===this)activePreview=null;
  }};
  activePreview=session;
@@ -36,7 +36,6 @@ export function mountPreviews(mat){
    const fill=new THREE.DirectionalLight(0xa6e9ff,1.3);fill.position.set(2,1,-1);scene.add(fill);
    return {button,scene,copy,i};
   });
-  mat.classList.add('tcChristmasLive');
   const draw=now=>{
    if(session.stopped)return;
    session.frame=requestAnimationFrame(draw);
@@ -44,7 +43,7 @@ export function mountPreviews(mat){
    const dpr=renderer.getPixelRatio(),width=mat.clientWidth,height=mat.clientHeight;
    if(!width||!height)return;
    if(canvas.width!==Math.round(width*dpr)||canvas.height!==Math.round(height*dpr))renderer.setSize(width,height,false);
-   renderer.setScissorTest(false);renderer.clear();renderer.setScissorTest(true);
+   try{renderer.setScissorTest(false);renderer.clear();renderer.setScissorTest(true);
    const bounds=mat.getBoundingClientRect();
    for(const {button,scene,copy,i} of views){
     const r=button.getBoundingClientRect();if(!r.width||!r.height)continue;
@@ -52,6 +51,8 @@ export function mountPreviews(mat){
     copy.rotation.y=Math.sin(now*.00048+i*.55)*.48;copy.rotation.z=Math.sin(now*.00073+i)*.025;
     renderer.setViewport(x,y,w,h);renderer.setScissor(x,y,w,h);renderer.render(scene,camera);
    }
+   if(!session.ready){session.ready=true;mat.classList.add('tcChristmasLive');mat.setAttribute('aria-description','Boutons de Noël animés en trois dimensions')}
+   }catch(e){console.warn('Rendu Noël 3D',e);session.stop()}
   };
   session.frame=requestAnimationFrame(draw);
  }).catch(e=>{console.warn('Aperçu Noël 3D',e);session.stop()});
