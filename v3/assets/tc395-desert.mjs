@@ -4,12 +4,12 @@ const entries=[
  ['Étirements','stretch'],['Relaxation','relax'],['Éléments','elements'],
  ['Dos','dos'],['Respiration','breath'],['Renforcement','strength'],['Découvrir','discover']
 ];
-const folders={desert_bronze:'bronze',desert_stone:'stone'};
+const folders={desert_bronze:'bronze',desert_stone:'stone',crest_cinema:'crest'};
 const DISCOVER_TURN_SPEED=2*Math.PI*(365/360)/12;
 const models=new Map();
 let activePreview=null;
 
-function imageURL(style,key){return new URL(style==='desert_stone'?`./desert397/stone/${key}.webp?v=397`:`./desert395/${folders[style]}/${key}.webp?v=395`,import.meta.url).href}
+function imageURL(style,key){return new URL(style==='crest_cinema'?`./crest398/${key}.webp?v=398`:style==='desert_stone'?`./desert397/stone/${key}.webp?v=397`:`./desert395/${folders[style]}/${key}.webp?v=395`,import.meta.url).href}
 export function thumbs(style){return Object.fromEntries(entries.map(([,key])=>[key,imageURL(style,key)]))}
 
 function roundedSquare(){
@@ -20,21 +20,43 @@ function roundedSquare(){
  s.lineTo(-a,-a+r);s.quadraticCurveTo(-a,-a,-a+r,-a);
  return s;
 }
+function shield(){
+ const s=new THREE.Shape();
+ s.moveTo(0,.47);s.bezierCurveTo(.075,.385,.30,.39,.39,.31);
+ s.lineTo(.39,-.15);s.bezierCurveTo(.38,-.29,.19,-.39,0,-.48);
+ s.bezierCurveTo(-.19,-.39,-.38,-.29,-.39,-.15);
+ s.lineTo(-.39,.31);s.bezierCurveTo(-.30,.39,-.075,.385,0,.47);
+ return s;
+}
 async function sourceModel(style,key){
  if(!folders[style])throw Error('Style désert inconnu');
  const id=style+':'+key;
  if(!models.has(id))models.set(id,(async()=>{
   const texture=await new THREE.TextureLoader().loadAsync(imageURL(style,key));
   texture.colorSpace=THREE.SRGBColorSpace;texture.anisotropy=4;
-  const group=new THREE.Group(),stone=style==='desert_stone';
-  const side=new THREE.MeshStandardMaterial({color:stone?0x4c3b32:0x68401e,roughness:stone?.94:.64,metalness:stone?.05:.3});
-  if(stone && key!=='discover'){
+  const group=new THREE.Group(),stone=style==='desert_stone',crest=style==='crest_cinema';
+  const side=new THREE.MeshStandardMaterial({color:crest?0x4b2f17:stone?0x4c3b32:0x68401e,roughness:stone?.94:.64,metalness:crest?.48:stone?.05:.3});
+  if(crest && key!=='discover'){
+   texture.offset.set(.5,.5);
+   const face=new THREE.Mesh(new THREE.ShapeGeometry(shield(),12),new THREE.MeshBasicMaterial({map:texture,transparent:true,alphaTest:.02,depthWrite:false,side:THREE.DoubleSide}));
+   group.add(face);
+   group.userData.desertGeometry=face.geometry;
+   group.userData.desertMaterials=[side,face.material];
+  }else if(stone && key!=='discover'){
    // The stone artwork already includes the carved face AND the visible thickness.
    // A second extruded backing makes it look like two stacked objects.
    const face=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({map:texture,transparent:true,alphaTest:.02,depthWrite:false,side:THREE.DoubleSide}));
    group.add(face);
    group.userData.desertGeometry=face.geometry;
    group.userData.desertMaterials=[side,face.material];
+  }else if(crest){
+   // The discovery shield turns around its own solid, pointed outline.
+   texture.repeat.set(1,1);texture.offset.set(.5,.5);
+   const face=new THREE.MeshBasicMaterial({map:texture,transparent:true,alphaTest:.02,side:THREE.DoubleSide});
+   const geometry=new THREE.ExtrudeGeometry(shield(),{depth:.12,steps:1,bevelEnabled:true,bevelThickness:.008,bevelSize:.006,bevelSegments:2,curveSegments:12});
+   const base=new THREE.Mesh(geometry,[face,side]);base.position.z=-.06;group.add(base);
+   group.userData.desertGeometry=geometry;
+   group.userData.desertMaterials=[side,face];
   }else if(stone){
    // Discover alone turns: its image is mapped directly onto a single slab face.
    // There is no separate front plane hovering over the stone body.
