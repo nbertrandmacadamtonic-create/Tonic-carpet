@@ -67,12 +67,17 @@ async function sourceModel(style,key){
    group.userData.desertGeometry=geometry;
    group.userData.desertMaterials=[side,face];
   }else{
-   const base=new THREE.Mesh(new THREE.CylinderGeometry(.48,.48,.17,72),side);base.rotation.x=Math.PI/2;group.add(base);
-   const face=new THREE.Mesh(new THREE.PlaneGeometry(.96,.96),new THREE.MeshBasicMaterial({map:texture,transparent:true,alphaTest:.02,depthWrite:false,side:THREE.DoubleSide}));
-   face.position.z=.094;group.add(face);
-   if(key==='discover'){const reverse=face.clone();reverse.rotation.y=Math.PI;reverse.position.z=-.094;group.add(reverse)}
-   group.userData.desertGeometry=base.geometry;
-   group.userData.desertMaterials=[side,face.material];
+   const face=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({map:texture,transparent:true,alphaTest:.02,depthWrite:false,side:THREE.DoubleSide}));
+   if(key==='discover'){
+    texture.repeat.set(1/.96,1/.96);texture.offset.set(.5,.5);
+    const geometry=new THREE.ExtrudeGeometry(roundedSquare(),{depth:.14,steps:1,bevelEnabled:true,bevelThickness:.012,bevelSize:.006,bevelSegments:3});
+    const material=new THREE.MeshBasicMaterial({map:texture,transparent:true,alphaTest:.02,side:THREE.DoubleSide});
+    const slab=new THREE.Mesh(geometry,[material,side]);slab.position.z=-.07;group.add(slab);
+    face.geometry.dispose();face.material.dispose();
+    group.userData.desertGeometry=geometry;group.userData.desertMaterials=[side,material];
+   }else{
+    group.add(face);group.userData.desertGeometry=face.geometry;group.userData.desertMaterials=[side,face.material];
+   }
   }
   return group;
  })().catch(e=>{models.delete(id);throw e}));
