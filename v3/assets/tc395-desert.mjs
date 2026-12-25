@@ -38,21 +38,21 @@ async function sourceModel(style,key){
   const side=new THREE.MeshStandardMaterial({color:crest?0x4b2f17:stone?0x69503b:0x795637,roughness:stone?.94:.64,metalness:crest?.48:stone?.05:.3});
   if(crest && key!=='discover'){
    texture.offset.set(.5,.5);
-   const face=new THREE.Mesh(new THREE.ShapeGeometry(shield(),12),new THREE.MeshBasicMaterial({map:texture,transparent:true,alphaTest:.02,depthWrite:false,side:THREE.DoubleSide}));
+   const face=new THREE.Mesh(new THREE.ShapeGeometry(shield(),12),new THREE.MeshBasicMaterial({map:texture,transparent:false,alphaTest:.65,depthWrite:false,side:THREE.DoubleSide}));
    group.add(face);
    group.userData.desertGeometry=face.geometry;
    group.userData.desertMaterials=[side,face.material];
   }else if(stone && key!=='discover'){
    // The stone artwork already includes the carved face AND the visible thickness.
    // A second extruded backing makes it look like two stacked objects.
-   const face=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({map:texture,transparent:true,alphaTest:.02,depthWrite:false,side:THREE.DoubleSide}));
+   const face=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({map:texture,transparent:false,alphaTest:.65,depthWrite:false,side:THREE.DoubleSide}));
    group.add(face);
    group.userData.desertGeometry=face.geometry;
    group.userData.desertMaterials=[side,face.material];
   }else if(crest){
    // The discovery shield turns around its own solid, pointed outline.
    texture.repeat.set(1,1);texture.offset.set(.5,.5);
-   const face=new THREE.MeshBasicMaterial({map:texture,transparent:true,alphaTest:.02,side:THREE.DoubleSide});
+   const face=new THREE.MeshBasicMaterial({map:texture,transparent:false,alphaTest:.65,side:THREE.DoubleSide});
    const geometry=new THREE.ExtrudeGeometry(shield(),{depth:.12,steps:1,bevelEnabled:true,bevelThickness:.008,bevelSize:.006,bevelSegments:2,curveSegments:12});
    const base=new THREE.Mesh(geometry,[face,side]);base.position.z=-.06;group.add(base);
    group.userData.desertGeometry=geometry;
@@ -61,17 +61,17 @@ async function sourceModel(style,key){
    // Discover alone turns: its image is mapped directly onto a single slab face.
    // There is no separate front plane hovering over the stone body.
    texture.repeat.set(1,1);texture.offset.set(.5,.5);
-   const face=new THREE.MeshBasicMaterial({map:texture,transparent:true,alphaTest:.02,side:THREE.DoubleSide});
+   const face=new THREE.MeshBasicMaterial({map:texture,transparent:false,alphaTest:.65,side:THREE.DoubleSide});
    const geometry=new THREE.ExtrudeGeometry(roundedSquare(),{depth:.09,steps:1,bevelEnabled:true,bevelThickness:.006,bevelSize:.003,bevelSegments:3,curveSegments:12});
    const base=new THREE.Mesh(geometry,[face,side]);base.position.z=-.045;group.add(base);
    group.userData.desertGeometry=geometry;
    group.userData.desertMaterials=[side,face];
   }else{
-   const face=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({map:texture,transparent:true,alphaTest:.02,depthWrite:false,side:THREE.DoubleSide}));
+   const face=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({map:texture,transparent:false,alphaTest:.65,depthWrite:false,side:THREE.DoubleSide}));
    if(key==='discover'){
     texture.repeat.set(1,1);texture.offset.set(.5,.5);
     const geometry=new THREE.ExtrudeGeometry(roundedSquare(),{depth:.09,steps:1,bevelEnabled:true,bevelThickness:.006,bevelSize:.003,bevelSegments:3});
-    const material=new THREE.MeshBasicMaterial({map:texture,transparent:true,alphaTest:.02,side:THREE.DoubleSide});
+    const material=new THREE.MeshBasicMaterial({map:texture,transparent:false,alphaTest:.65,side:THREE.DoubleSide});
     const slab=new THREE.Mesh(geometry,[material,side]);slab.position.z=-.045;group.add(slab);
     face.geometry.dispose();face.material.dispose();
     group.userData.desertGeometry=geometry;group.userData.desertMaterials=[side,material];
