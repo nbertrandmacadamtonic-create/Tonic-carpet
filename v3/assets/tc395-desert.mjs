@@ -5,6 +5,7 @@ const entries=[
  ['Dos','dos'],['Respiration','breath'],['Renforcement','strength'],['Découvrir','discover']
 ];
 const folders={desert_bronze:'bronze',desert_stone:'stone'};
+const DISCOVER_TURN_SPEED=2*Math.PI*(365/360)/12;
 const models=new Map();
 let activePreview=null;
 
@@ -38,6 +39,7 @@ async function sourceModel(style,key){
   group.add(base);
   const face=new THREE.Mesh(new THREE.PlaneGeometry(stone?.98:.96,stone?.98:.96),new THREE.MeshBasicMaterial({map:texture,transparent:true,alphaTest:.02,depthWrite:false,side:THREE.DoubleSide}));
   face.position.z=stone?.104:.094;group.add(face);
+  if(key==='discover'){const reverse=face.clone();reverse.rotation.y=Math.PI;reverse.position.z=stone?-.104:-.094;group.add(reverse)}
   group.userData.desertGeometry=base.geometry;
   group.userData.desertMaterials=[side,face.material];
   return group;
@@ -53,20 +55,20 @@ export function mountPreviews(mat,style){
   this.canvas?.remove();this.renderer?.dispose();if(activePreview===this)activePreview=null;
  }};
  activePreview=session;
- Promise.all(entries.map(async([label,key],i)=>({label,i,model:await sourceModel(style,key)}))).then(items=>{
+ Promise.all(entries.map(async([label,key])=>({label,model:await sourceModel(style,key)}))).then(items=>{
   if(session.stopped)return;
   const canvas=document.createElement('canvas');canvas.className='tcDesertCanvas';canvas.setAttribute('aria-hidden','true');mat.append(canvas);session.canvas=canvas;
   const renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'low-power'});session.renderer=renderer;
   renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));renderer.setClearColor(0,0);
   renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.autoClear=false;
   const camera=new THREE.OrthographicCamera(-.6,.6,.6,-.6,.01,10);camera.position.set(0,0,3);camera.lookAt(0,0,0);
-  const views=items.map(({label,i,model})=>{
+  const views=items.map(({label,model})=>{
    const button=[...mat.querySelectorAll('button[data-zone]')].find(b=>b.dataset.zone===label);
    if(!button)throw Error('Bouton manquant : '+label);
    const scene=new THREE.Scene(),copy=model.clone(true);scene.add(copy);
    scene.add(new THREE.AmbientLight(0xffffff,1.8));
    const light=new THREE.DirectionalLight(0xffd8a5,2.2);light.position.set(-2,3,4);scene.add(light);
-   return {button,scene,copy,i};
+   return {button,scene,copy,label};
   });
   const draw=now=>{
    if(session.stopped)return;session.frame=requestAnimationFrame(draw);
@@ -76,10 +78,11 @@ export function mountPreviews(mat,style){
     if(canvas.width!==Math.round(width*dpr)||canvas.height!==Math.round(height*dpr))renderer.setSize(width,height,false);
     renderer.setScissorTest(false);renderer.clear();renderer.setScissorTest(true);
     const bounds=canvas.getBoundingClientRect();
-    for(const {button,scene,copy,i} of views){
+    for(const {button,scene,copy,label} of views){
      const r=button.getBoundingClientRect();if(!r.width||!r.height)continue;
      const x=Math.round(r.left-bounds.left),y=Math.round(bounds.bottom-r.bottom),w=Math.round(r.width),h=Math.round(r.height);
-     copy.rotation.y=Math.sin(now*.00038+i*.47)*.22;
+     copy.rotation.y=label==='Découvrir'?now*.001*DISCOVER_TURN_SPEED:0;
+     copy.rotation.z=0;
      renderer.setViewport(x,y,w,h);renderer.setScissor(x,y,w,h);renderer.render(scene,camera);
     }
     if(!session.ready){session.ready=true;mat.classList.add('tcDesertLive');mat.setAttribute('aria-description','Boutons sculptés en trois dimensions')}
@@ -95,9 +98,9 @@ export async function makeAnimal(label,style){
  const original=await sourceModel(style,key),holder=new THREE.Group();holder.add(original.clone(true));
  return holder;
 }
-export function animate(model,label,t,engaged=false){
- model.rotation.y=Math.sin(t*.55)*.23+(engaged?.10:0);
- model.rotation.z=Math.sin(t*.42)*.018;
+export function animate(model,label,t){
+ model.rotation.y=label==='Découvrir'?t*DISCOVER_TURN_SPEED:0;
+ model.rotation.z=0;
 }
 export function releaseAll(){
  if(activePreview)return;
