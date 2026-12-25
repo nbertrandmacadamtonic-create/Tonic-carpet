@@ -9,7 +9,7 @@ const DISCOVER_TURN_SPEED=2*Math.PI*(365/360)/12;
 const models=new Map();
 let activePreview=null;
 
-function imageURL(style,key){return new URL(`./desert395/${folders[style]}/${key}.webp?v=395`,import.meta.url).href}
+function imageURL(style,key){return new URL(style==='desert_stone'?`./desert397/stone/${key}.webp?v=397`:`./desert395/${folders[style]}/${key}.webp?v=395`,import.meta.url).href}
 export function thumbs(style){return Object.fromEntries(entries.map(([,key])=>[key,imageURL(style,key)]))}
 
 function roundedSquare(){
@@ -28,20 +28,30 @@ async function sourceModel(style,key){
   texture.colorSpace=THREE.SRGBColorSpace;texture.anisotropy=4;
   const group=new THREE.Group(),stone=style==='desert_stone';
   const side=new THREE.MeshStandardMaterial({color:stone?0x4c3b32:0x68401e,roughness:stone?.94:.64,metalness:stone?.05:.3});
-  let base;
-  if(stone){
-   const geometry=new THREE.ExtrudeGeometry(roundedSquare(),{depth:.14,steps:1,bevelEnabled:true,bevelThickness:.023,bevelSize:.02,bevelSegments:3,curveSegments:12});
-   base=new THREE.Mesh(geometry,side);base.position.z=-.07;
+  if(stone && key!=='discover'){
+   // The stone artwork already includes the carved face AND the visible thickness.
+   // A second extruded backing makes it look like two stacked objects.
+   const face=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({map:texture,transparent:true,alphaTest:.02,depthWrite:false,side:THREE.DoubleSide}));
+   group.add(face);
+   group.userData.desertGeometry=face.geometry;
+   group.userData.desertMaterials=[side,face.material];
+  }else if(stone){
+   // Discover alone turns: its image is mapped directly onto a single slab face.
+   // There is no separate front plane hovering over the stone body.
+   texture.repeat.set(1/.96,1/.96);texture.offset.set(.5,.5);
+   const face=new THREE.MeshBasicMaterial({map:texture,transparent:true,alphaTest:.02,side:THREE.DoubleSide});
+   const geometry=new THREE.ExtrudeGeometry(roundedSquare(),{depth:.14,steps:1,bevelEnabled:true,bevelThickness:.012,bevelSize:.006,bevelSegments:3,curveSegments:12});
+   const base=new THREE.Mesh(geometry,[face,side]);base.position.z=-.07;group.add(base);
+   group.userData.desertGeometry=geometry;
+   group.userData.desertMaterials=[side,face];
   }else{
-   base=new THREE.Mesh(new THREE.CylinderGeometry(.48,.48,.17,72),side);
-   base.rotation.x=Math.PI/2;
+   const base=new THREE.Mesh(new THREE.CylinderGeometry(.48,.48,.17,72),side);base.rotation.x=Math.PI/2;group.add(base);
+   const face=new THREE.Mesh(new THREE.PlaneGeometry(.96,.96),new THREE.MeshBasicMaterial({map:texture,transparent:true,alphaTest:.02,depthWrite:false,side:THREE.DoubleSide}));
+   face.position.z=.094;group.add(face);
+   if(key==='discover'){const reverse=face.clone();reverse.rotation.y=Math.PI;reverse.position.z=-.094;group.add(reverse)}
+   group.userData.desertGeometry=base.geometry;
+   group.userData.desertMaterials=[side,face.material];
   }
-  group.add(base);
-  const face=new THREE.Mesh(new THREE.PlaneGeometry(stone?.98:.96,stone?.98:.96),new THREE.MeshBasicMaterial({map:texture,transparent:true,alphaTest:.02,depthWrite:false,side:THREE.DoubleSide}));
-  face.position.z=stone?.104:.094;group.add(face);
-  if(key==='discover'){const reverse=face.clone();reverse.rotation.y=Math.PI;reverse.position.z=stone?-.104:-.094;group.add(reverse)}
-  group.userData.desertGeometry=base.geometry;
-  group.userData.desertMaterials=[side,face.material];
   return group;
  })().catch(e=>{models.delete(id);throw e}));
  return models.get(id);
