@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#081b21"><title>Tonic Carpet · Sculptures 3D</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#08191f;color:#f4efe4;font-family:system-ui,-apple-system,sans-serif}body{display:flex;justify-content:center}main{width:min(100%,760px);height:100dvh;display:flex;flex-direction:column;padding: max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));gap:12px}header{display:flex;align-items:center;justify-content:space-between;gap:12px}h1{font-size:17px;font-weight:650;letter-spacing:2px;margin:0;color:#e5ca8d}button{font:inherit;color:inherit;cursor:pointer;border:1px solid #536661;background:#10292f;border-radius:13px;padding:12px}button:focus-visible{outline:2px solid #e8c986}button[aria-pressed=true]{border-color:#e4c283;background:#2a3835;color:#ffe4a8}#stage{position:relative;flex:1;min-height:180px;border:1px solid #2e4447;border-radius:23px;overflow:hidden;background:radial-gradient(ellipse at 50% 43%,#214249 0,#0a2027 52%,#07171c 85%);isolation:isolate}#stage video,#stage canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}video{display:none}#stage.camera video{display:block}canvas{touch-action:none}#hint{position:absolute;bottom:15px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:12px;letter-spacing:.1px;background:#082128c9;padding:8px 13px;border-radius:30px;color:#d4dad1;pointer-events:none}#error{position:absolute;top:15px;left:15px;right:15px;color:#fff;display:none}nav{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}nav button{grid-column:span 2}nav button{padding:10px 3px;font-size:11px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:8px}nav svg{width:26px;height:26px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}#description{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 3px}#title{font-size:20px;margin:0;font-weight:600}#info{font-size:12px;color:#a6babc;white-space:nowrap}footer{display:flex;gap:8px}footer button{flex:1;font-size:13px;padding:10px}#status{font-size:11px;color:#a9bac0;text-align:center;min-height:15px}</style>
+</head><body><main><header><h1>TONIC CARPET · TEST 8</h1><button id="camera" aria-pressed="false">Caméra</button></header>
+<div id="stage"><video id="video" autoplay muted playsinline></video><canvas id="view" aria-label="Sculpture de particules tridimensionnelle"></canvas><div id="hint">Glissez pour tourner autour</div><div id="error"></div></div>
+<div id="description"><h2 id="title">Relaxation</h2><span id="info"></span></div>
+<nav aria-label="Choisir un objet">
+<button data-object="0" aria-pressed="true"><svg viewBox="0 0 32 32"><path d="M16 26C4 26 2 15 3 12c5 0 10 5 13 14ZM16 26c12 0 14-11 13-14-5 0-10 5-13 14ZM16 26c-9-9-5-17 0-22 5 5 9 13 0 22Z"/></svg>Relaxation</button>
+<button data-object="1" aria-pressed="false"><svg viewBox="0 0 32 32"><path d="M3 10h19c7 0 7-9 0-7M3 16h24c6 0 5 8 0 8M3 22h12c7 0 7 8 0 8"/></svg>Respiration</button>
+<button data-object="2" aria-pressed="false"><svg viewBox="0 0 32 32"><path d="M3 16a4 7 0 1 0 8 0 4 7 0 1 0-8 0ZM21 16a4 7 0 1 0 8 0 4 7 0 1 0-8 0ZM11 14h10v4H11z"/></svg>Renforcement</button>
+<button data-object="3" aria-pressed="false"><svg viewBox="0 0 32 32"><path d="M8 5c4-3 12-3 16 0l1 7-5 4 2 3 6 3-2 3-7-2-2 6h-2l-2-6-7 2-2-3 6-3 2-3-5-4z"/><path d="M12 16q4-3 8 0l-4 5z"/></svg>Dos</button>
+<button data-object="4" aria-pressed="false"><svg viewBox="0 0 32 32"><path d="M5 26C4 10 16 4 28 3c0 14-7 24-23 23ZM5 26 24 7M11 19l0-8M17 13l8 0"/></svg>Assouplissements</button>
+<button data-object="5" aria-pressed="false"><svg viewBox="0 0 32 32"><path d="M8 3C8 3 3 10 3 12a5 5 0 0 0 10 0C13 10 8 3 8 3ZM23 3c1 5 5 6 5 10 0 3-2 5-5 5s-5-2-5-5c0-3 3-5 5-10ZM4 27l5-8 5 8zM18 23h10M18 27h7"/></svg>Éléments</button></nav>
+<footer><button id="rotate" aria-pressed="true">Rotation auto</button><button id="quality" aria-pressed="true">Détails HD</button><button id="reset">Recentrer</button></footer><div id="status">Mode studio · test indépendant de l'application</div></main>
+<script>
+'use strict';
+const canvas=document.getElementById('view'), stage=document.getElementById('stage'),error=document.getElementById('error');
+const gl=canvas.getContext('webgl',{alpha:true,antialias:true,premultipliedAlpha:false});
+if(!gl){error.style.display='block';error.textContent='Ce navigateur ne permet pas le rendu 3D WebGL.';throw Error('WebGL unavailable')}
+const vs=`attribute vec3 aPos;attribute vec3 aCol;attribute float aSize;uniform float uYaw,uPitch,uTime,uIntro,uAspect,uScale,uDpr,uMode;varying vec3 vColor;varying float vAlpha;
+void main(){
+vec3 p=aPos;float t=uTime;
+if(uMode==0.0){float b=sin(t*0.68)*0.024;p.xz*=1.0+b;p.y+=0.018*sin(t*0.9+p.y*2.0);}
+if(uMode==1.0){float a=t*.66;float cw=cos(a),sw=sin(a);p.xz=vec2(cw*p.x-sw*p.z,sw*p.x+cw*p.z);p.xz*=1.0+.055*sin(t*1.05);p.y+=.012*sin(t*1.2+p.x*3.0);}
+if(uMode==2.0){p.y+=.018*sin(t*1.15);}if(uMode==3.0){p.x+=.012*sin(t*.9+p.y*2.0);}if(uMode==4.0){p.z+=.055*sin(t*.85+p.y*2.6)*p.y;}if(uMode==5.0){if(p.x>0.0 && p.y<0.0){vec3 center=vec3(.59,-.55,.17);vec3 q=p-center;float breath=.78+.44*(.5-.5*cos(t*1.04));float wave=.022*sin(t*1.1+q.y*14.0+q.x*5.0);q*=breath+wave;p=center+q;}p.y+=.018*sin(t*1.35+p.x*2.5);p.xz*=1.0+.018*sin(t*.8);}
+p*=mix(.72,1.0,uIntro);
+p.y-=.04;
+float c=cos(uYaw),s=sin(uYaw);p=vec3(c*p.x+s*p.z,p.y,-s*p.x+c*p.z);c=cos(uPitch);s=sin(uPitch);p=vec3(p.x,c*p.y-s*p.z,s*p.y+c*p.z);
+float perspective=4.5/(4.5-p.z);gl_Position=vec4(p.x*uScale/uAspect*perspective,p.y*uScale*perspective,-p.z*.24,1.);
+gl_PointSize=clamp(aSize*uDpr*perspective,1.,7.);
+vColor=aCol*(.85+.22*clamp((p.z+1.)*.5,0.,1.));vAlpha=uIntro;}`;
+const fs=`precision mediump float;varying vec3 vColor;varying float vAlpha;
+void main(){float r=length(gl_PointCoord-.5)*2.;if(r>1.)discard;float a=1.-smoothstep(.48,1.,r);vec3 c=mix(vColor,min(vec3(1.),vColor*1.25),1.-r);gl_FragColor=vec4(c,a*vAlpha);}`;
+function shader(type,src){let sh=gl.createShader(type);gl.shaderSource(sh,src);gl.compileShader(sh);if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(sh));return sh}
+const prog=gl.createProgram();gl.attachShader(prog,shader(gl.VERTEX_SHADER,vs));gl.attachShader(prog,shader(gl.FRAGMENT_SHADER,fs));gl.linkProgram(prog);if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(prog));gl.useProgram(prog);
+const uni={};for(const x of ['Yaw','Pitch','Time','Intro','Aspect','Scale','Dpr','Mode'])uni[x]=gl.getUniformLocation(prog,'u'+x);
+const buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buffer);for(const [name,n,offset] of [['aPos',3,0],['aCol',3,12],['aSize',1,24]]){const loc=gl.getAttribLocation(prog,name);gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,n,gl.FLOAT,false,28,offset)}
+gl.enable(gl.DEPTH_TEST);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.clearColor(0,0,0,0);
+let seed=47;function rand(){seed=(1664525*seed+1013904223)>>>0;return seed/4294967296}const TAU=Math.PI*2;
+const mix=(a,b,t)=>a.map((x,i)=>x+(b[i]-x)*t), gold=[1,.72,.28], pale=[1,.94,.72], rose=[.94,.39,.45], amber=[.68,.37,.09], teal=[.15,.88,.84], cyan=[.61,.99,.99], ocean=[.065,.47,.72];
+function point(out,x,y,z,col,size){out.push(x,y,z,...col.map(k=>Math.min(1,k*(.8+.28*rand()))),size*(.83+.35*rand()))}
+function shade(col,lit){return col.map(x=>Math.max(0,Math.min(1,x*lit)))}
+function lotus(){const out=[];seed=47;
+const rings=[{n:10,l:1.23,h:.51,w:.40,off:0},{n:8,l:.94,h:.79,w:.38,off:.31},{n:6,l:.60,h:1.12,w:.28,off:.1}];
+for(let r=0;r<rings.length;r++){let q=rings[r];for(let j=0;j<q.n;j++){let a=j*TAU/q.n+q.off;
+function pet(t,v){let w=q.w*Math.pow(Math.sin(Math.PI*t),.77)*(1-.18*t);let rr=.06+q.l*(.06*t+.94*Math.pow(t,.91));let yy=-.66+q.h*(.50*t+.50*t*t)+.18*Math.sin(Math.PI*t)*v*v+.06*Math.sin(Math.PI*t);return [rr*Math.cos(a)-v*w*Math.sin(a),yy,rr*Math.sin(a)+v*w*Math.cos(a)]}
+for(let k=0;k<960;k++){let t=rand(),v=2*rand()-1;let p=pet(t,v);let col=mix(amber,gold,Math.min(1,.35+t*.7));col=mix(col,pale,Math.pow(Math.abs(v),7)*.56+.12*rand());if(r===2)col=mix(col,rose,.17*(1-t));point(out,...p,shade(col,.78+.22*Math.sin(a+1.4)**2),1.25)}
+for(let k=0;k<110;k++){let t=k/109;for(let v of [-1,1])point(out,...pet(t,v),mix(gold,pale,.62),1.25);if(k%2===0)point(out,...pet(t,0),mix(gold,pale,.25),.95)}
+}}
+for(let i=0;i<1400;i++){let a=rand()*TAU,r=.22*Math.sqrt(rand());point(out,r*Math.cos(a),-.56+.12*(1-r/.22)+rand()*.035,r*Math.sin(a),mix(gold,pale,rand()),1.5)}return out}
+function wind(){const out=[];seed=71;
+// Three separate silk-like helices, winding around an open central passage.
+const ribbons=[{col:[.13,.77,.86],edge:[.75,1,1],w:.125,phase:0},
+{col:[.36,.81,.72],edge:[.79,1,.91],w:.115,phase:TAU/3},
+{col:[.84,.62,.27],edge:[1,.93,.70],w:.09,phase:2*TAU/3}];
+for(const q of ribbons){
+ function silk(t,v){
+  let a=t*TAU*1.35+q.phase;
+  let envelope=.76+.24*Math.sin(Math.PI*t);
+  let r=.47*envelope;
+  let width=q.w*Math.pow(Math.sin(Math.PI*t),.65);
+  let twist=.35+.95*Math.sin(TAU*t+q.phase*.35);
+  let radial=r+v*width*Math.cos(twist);
+  let shift=v*width*Math.sin(twist);
+  return [radial*Math.cos(a)-shift*.33*Math.sin(a),-1.08+2.16*t+shift*.82,radial*Math.sin(a)+shift*.33*Math.cos(a)];
+ }
+ for(let i=0;i<6800;i++){
+  let t=rand(),v=2*rand()-1;
+  let a=t*TAU*1.35+q.phase;
+  let light=.72+.25*Math.cos(a-.8);
+  let col=mix(q.col,q.edge,.12+.38*Math.abs(v)**5+.18*Math.sin(t*Math.PI));
+  point(out,...silk(t,v),shade(col,light),1.25);
+ }
+ for(let k=0;k<440;k++){
+  let t=k/439;
+  for(let v of [-1,1]) point(out,...silk(t,v),q.edge,.95);
+ }
+}
+return out}
+function kettlebell(){const out=[];seed=83;
+// Two identical beveled hexagonal plates connected by one machined grip.
+const warm=[.86,.57,.20], highlight=[1,.94,.68], dark=[.42,.25,.10], steel=[.58,.72,.72];
+const radius=.47, inner=.63, outer=1.13;
+function hex(a){return 1}
+function face(a){return Math.floor(((a+Math.PI/6)%TAU+TAU)%TAU/(Math.PI/3))}
+function metal(a){let light=.25+.75*Math.max(0,Math.cos(a-1.05));return mix(dark,warm,light)}
+for(const side of [-1,1]){
+// Dense points on six side facets with chamfered inner and outer rims.
+for(let i=0;i<9400;i++){
+ let a=TAU*rand(),x=inner+(outer-inner)*rand();
+ let bevel=Math.min(1,(x-inner)/.075,(outer-x)/.075);
+ let r=radius*(.84+.16*Math.sqrt(Math.max(0,1-(1-bevel)*(1-bevel))))*hex(a);
+ let col=mix(metal(a),highlight,(1-bevel)*.60+.08);
+ point(out,side*x,r*Math.cos(a),r*Math.sin(a),col,1.35);
+}
+// Solid hexagonal end faces, with radial sampling and subtle recessed central medallion.
+for(const end of [inner,outer])for(let i=0;i<4300;i++){
+ let a=TAU*rand(),r=radius*.84*hex(a)*Math.sqrt(rand());
+ let col=mix(warm,highlight,.34+.21*Math.cos(a-1));
+ if(r<.103)col=mix(dark,highlight,.43);
+ point(out,side*end,r*Math.cos(a),r*Math.sin(a),col,1.20);
+}
+// Continuous thin chamfer outlines and engraved circular bosses.
+for(let k=0;k<750;k++){
+ let a=k*TAU/750,r=radius*.84*hex(a);
+ point(out,side*outer,r*Math.cos(a),r*Math.sin(a),highlight,1.15);
+ point(out,side*(outer+.003),.107*Math.cos(a),.107*Math.sin(a),highlight,.9);
+}
+}
+// Cylindrical steel grip, flared knurled collars, and fine diagonal knurl pattern.
+for(let i=0;i<6200;i++){
+ let x=(rand()*2-1)*inner,a=TAU*rand();
+ let r=.103+.043*Math.pow(Math.abs(x)/inner,8);
+ let knurl=Math.pow(.5+.5*Math.sin(x*105+a*16)*Math.sin(x*105-a*16),3);
+ let col=mix(steel,highlight,.30+.30*Math.max(0,Math.cos(a-1))+.15*knurl);
+ if(Math.abs(x)>.52)col=mix(warm,highlight,.4);
+ point(out,x,r*Math.cos(a),r*Math.sin(a),col,1.15);
+}
+return out}
+function backStones(){let out=[];seed=109;
+const bone=[.92,.86,.72], ivory=[1,.98,.89], shadow=[.48,.41,.30], pearlBlue=[.68,.82,.86];
+const surface=(a,h)=>mix(shadow,bone,.62+.29*Math.max(0,Math.sin(a+.6))+.09*Math.max(0,h));
+function rim(a){let x=.55*Math.cos(a),z=.28+.38*Math.sin(a)+.095*Math.pow(Math.max(0,-Math.sin(a)),5);return [x,z]}
+// Kidney-shaped lumbar body, slightly rounded cortical rim.
+for(let i=0;i<11500;i++){
+ let a=TAU*rand(),h=2*rand()-1,[x,z]=rim(a),round=1-.065*Math.pow(Math.abs(h),7);x*=round;z=.28+(z-.28)*round;
+ let y=.225*h+.008*Math.cos(a*2);let col=surface(a,h);
+ if(Math.abs(h)>.86)col=mix(col,ivory,.52);point(out,x,y,z,col,1.23);
+}
+// Upper and lower endplates with fine concentric bone texture.
+for(let sign of [-1,1])for(let i=0;i<5000;i++){
+ let a=TAU*rand(),r=Math.sqrt(rand()),[rx,rz]=rim(a),x=.935*rx*r,z=.28+(rz-.28)*.935*r;
+ let y=sign*(.225-.026*(1-r*r))+.005*Math.cos(a*2)*r;
+ let col=mix(bone,ivory,.30+.30*r+.08*Math.sin(48*r+3*a));if(r>.91)col=mix(col,ivory,.45);
+ point(out,x,y,z,col,1.12);
+}
+// Elliptical tapered bony projections following a curved centre line in the horizontal plane.
+function tube(path,radY,radH,n,tint=bone){
+ for(let k=0;k<n;k++){
+  let t=rand(),a=rand()*TAU,p=path(t),p0=path(Math.max(0,t-.004)),p1=path(Math.min(1,t+.004));
+  let dx=p1[0]-p0[0],dz=p1[2]-p0[2],len=Math.hypot(dx,dz)||1;
+  let nx=-dz/len,nz=dx/len,ry=radY(t),rh=radH(t);
+  let col=mix(shadow,tint,.58+.38*Math.max(0,Math.sin(a+.5)));
+  point(out,p[0]+nx*rh*Math.cos(a),p[1]+ry*Math.sin(a),p[2]+nz*rh*Math.cos(a),col,1.24);
+ }
+}
+for(let side of [-1,1]){
+ // Pedicles unite body with posterior arch, leaving a clear central vertebral foramen.
+ tube(t=>[side*(.33+.055*Math.sin(Math.PI*t)),.005,-.015-.35*t],t=>.15-.025*t,t=>.105-.012*t,3000);
+ // Laminae close the posterior arch in an anatomical V.
+ tube(t=>[side*.385*(1-t),-.018+.026*Math.sin(Math.PI*t),-.35-.33*t],t=>.115+.018*Math.sin(Math.PI*t),t=>.095+.025*Math.sin(Math.PI*t),3000);
+ // Long transverse processes, tapered with rounded tips.
+ tube(t=>[side*(.34+.63*t),-.01-.045*t,-.28-.11*t+.035*Math.sin(Math.PI*t)],t=>.095*Math.pow(Math.max(.03,1-t*t),.55),t=>.105*Math.pow(Math.max(.02,1-t*t),.65),2800);
+ // Superior and inferior articular processes, with polished subtle facet surfaces.
+ for(let sign of [-1,1])for(let k=0;k<2000;k++){
+  let a=TAU*rand(),h=2*rand()-1,rr=Math.sqrt(1-h*h);
+  let x=side*(.32+.105*rr*Math.cos(a)),y=sign*.195+.155*h,z=-.435+.135*rr*Math.sin(a);
+  let col=mix(bone,ivory,.23+.38*Math.max(0,sign*h));if(sign*h>.73)col=mix(col,pearlBlue,.25);
+  point(out,x,y,z,col,1.1);
+ }
+}
+// Strong, short, broad lumbar spinous process.
+tube(t=>[0,-.035-.035*t,-.65-.36*t],t=>.115*(.96-.3*t)*Math.sqrt(Math.max(.02,1-t*t)),t=>.11*Math.sqrt(Math.max(.02,1-t*t)),3800);
+return out}
+function flexibleLeaf(){let out=[];seed=123;
+const jade=[.07,.42,.28], green=[.18,.78,.42], lime=[.77,.97,.56], pearl=[.94,1,.76];
+// Two botanical blades bend away from a shared stem, carrying a sculptural leaf-vein pattern.
+for(let side of [-1,1]){
+ function leaf(t,v){let arch=Math.sin(Math.PI*t),w=(side<0?.35:.41)*Math.pow(arch,.85);
+ let x=side*(.04+.64*t+.15*t*t)+v*w*.91;
+ let y=-.92+t*1.95-v*w*.38*side;
+ let z=.10+(.23+.10*side)*Math.sin(t*Math.PI)+.23*v*v*arch+side*.12*t+v*.08*Math.sin(t*7);
+ return [x,y,z]}
+ for(let k=0;k<10500;k++){
+  let t=rand(),v=2*rand()-1,col=mix(jade,green,.48+.4*t);
+  col=mix(col,lime,.3*Math.abs(v)**5+.13*Math.cos(t*7+v*2));
+  point(out,...leaf(t,v),col,1.22)
+ }
+ for(let k=0;k<520;k++){let t=k/519;for(let v of [-1,0,1])point(out,...leaf(t,v),v===0?lime:mix(green,lime,.72),1.02)}
+ for(let j=1;j<=9;j++)for(let vSide of [-1,1])for(let k=0;k<125;k++){
+  let u=k/124,t=j/11+.13*u,v=vSide*u*.91;
+  let p=leaf(t,v);p[2]+=.011;point(out,...p,mix(lime,pearl,.42),.9);
+ }
+}
+for(let k=0;k<1000;k++){let t=rand(),a=rand()*TAU,r=.025;point(out,r*Math.cos(a),-.99+t*.24,r*Math.sin(a),lime,1.1)}
+return out}
+function fourElements(){const out=[];seed=151;
+const blue=[.06,.48,.97], aqua=[.47,.94,1], fire=[1,.26,.055], ember=[1,.79,.24], earth=[.075,.46,.27], jade2=[.46,.91,.59], air=[.45,.81,.94], cream=[.95,.99,1];
+// Four independent forms share one composition. All are three-dimensional point surfaces.
+for(let i=0;i<7900;i++){
+ let t=rand(),a=rand()*TAU,r=.34*Math.pow(Math.sin(Math.PI*t),.68)*(1.43-.92*t);
+ let x=-.60+r*Math.cos(a),y=.14+t*.95,z=.17+r*Math.sin(a);
+ let col=mix(blue,aqua,.28+.37*Math.max(0,Math.sin(a+.7))+.22*t);
+ point(out,x,y,z,col,1.3);
+}
+for(let j=0;j<3;j++)for(let i=0;i<3200;i++){
+ let t=rand(),a=rand()*TAU,r=(j===0?.34:.145)*Math.pow(Math.sin(Math.PI*t),.72)*(1.22-.70*t);
+ let x=.60+(j-1)*.07+(j===0?.12:-.12)*Math.sin(t*2.7)+r*Math.cos(a),y=.09+t*(j===0?1.00:.69),z=-.12+(j===0?0:.12*(j-1))+r*Math.sin(a);
+ let col=mix(fire,ember,.25+.60*(1-t)+.1*Math.sin(a));
+ point(out,x,y,z,col,1.3);
+}
+// A mineral crystal represents the earth, with deliberately distinct facets.
+for(let j=0;j<3;j++){
+ let cx=-.58+(j-1)*.20,cz=-.12+(j-1)*.10,base=-.97,high=j===1?.83:.55,r=j===1?.23:.15;
+ for(let i=0;i<3100;i++){
+  let t=rand(),a=TAU*rand(),segment=Math.PI/3,local=((a+Math.PI/6)%segment+segment)%segment-Math.PI/6;
+  let rr=r*Math.cos(Math.PI/6)/Math.cos(local)*Math.min(1,(1-t)*5,t*12);
+  let facet=Math.floor(((a+Math.PI/6)%TAU+TAU)%TAU/segment);
+  let col=mix(earth,jade2,.34+.53*Math.max(0,Math.cos(facet*segment-.7)));
+  if(t>.80)col=mix(col,[.83,1,.75],.32);
+  point(out,cx+rr*Math.cos(a),base+high*t,cz+rr*Math.sin(a),col,1.25);
+ }
+}
+// Air: a soft, open, volumetric cloud that visibly inhales and exhales.
+for(let i=0;i<11000;i++){
+ let h=2*rand()-1,a=TAU*rand(),ring=Math.sqrt(1-h*h);
+ let layer=i<8200?.83+.17*rand():Math.cbrt(rand())*.84;
+ let lobes=1+.09*Math.sin(3*a+1.6*h)+.065*Math.cos(4*a-3*h)+.045*Math.sin(h*8);
+ let r=layer*lobes, x=.59+.335*r*ring*Math.cos(a),y=-.55+.28*r*h,z=.17+.30*r*ring*Math.sin(a);
+ let cloud=mix([.32,.68,.85],[.91,1,1],.38+.32*Math.max(0,h)+.22*rand());
+ point(out,x,y,z,cloud,i<8200?.98:.66);
+}
+return out}
+const objects=[lotus(),wind(),kettlebell(),backStones(),flexibleLeaf(),fourElements()];const labels=['Relaxation','Respiration','Renforcement','Dos','Assouplissements','Éléments'];let active=0,hd=true,rotation=true,yaw=.20,pitch=.38,drag=false,lastX=0,lastY=0,introStart=performance.now(),stream=null,count=0,dpr=1;
+function upload(){let data=objects[active];if(!hd){let arr=[];for(let i=0;i<data.length;i+=14)arr.push(...data.slice(i,i+7));data=arr}count=data.length/7;gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(data),gl.STATIC_DRAW);document.getElementById('info').textContent=count.toLocaleString('fr-FR')+' points';}
+function select(i){active=i;document.getElementById('title').textContent=labels[i];document.querySelectorAll('nav button').forEach((b,j)=>b.setAttribute('aria-pressed',j===i));yaw=i===2?.56:i===3?.67:.25;pitch=i===2?.18:i===1?.06:i===3?.58:i===4?.13:i===5?.10:.38;introStart=performance.now();upload()}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>select(Number(b.dataset.object)));
+document.getElementById('rotate').onclick=e=>{rotation=!rotation;e.currentTarget.setAttribute('aria-pressed',rotation)};
+document.getElementById('quality').onclick=e=>{hd=!hd;e.currentTarget.setAttribute('aria-pressed',hd);e.currentTarget.textContent=hd?'Détails HD':'Détails légers';upload()};
+document.getElementById('reset').onclick=()=>{yaw=active===2?.56:active===3?.67:.25;pitch=active===2?.18:active===1?.06:active===3?.58:active===4?.13:active===5?.10:.38;introStart=performance.now()};
+canvas.addEventListener('pointerdown',e=>{drag=true;lastX=e.clientX;lastY=e.clientY;canvas.setPointerCapture(e.pointerId)});
+canvas.addEventListener('pointermove',e=>{if(!drag)return;yaw+=(e.clientX-lastX)*.009;pitch=Math.max(-1.25,Math.min(1.25,pitch-(e.clientY-lastY)*.008));lastX=e.clientX;lastY=e.clientY});
+for(let n of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(n,()=>drag=false);
+const v=document.getElementById('video'),camera=document.getElementById('camera'),status=document.getElementById('status');
+camera.onclick=async()=>{if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;v.srcObject=null;stage.classList.remove('camera');camera.setAttribute('aria-pressed',false);status.textContent="Mode studio · test indépendant de l'application";return}try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});v.srcObject=stream;await v.play();stage.classList.add('camera');camera.setAttribute('aria-pressed',true);status.textContent="Aperçu caméra · sans ancrage ni reconnaissance du tapis"}catch(e){if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;status.textContent="Caméra indisponible · autorisez l'accès dans Safari."}};
+addEventListener('pagehide',()=>{if(stream)stream.getTracks().forEach(t=>t.stop())});
+function resize(){dpr=Math.min(devicePixelRatio||1,hd?2:1.5);let w=Math.round(canvas.clientWidth*dpr),h=Math.round(canvas.clientHeight*dpr);if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;gl.viewport(0,0,w,h)}}
+let previous=performance.now();select(3);function frame(now){resize();let delta=Math.min(.05,(now-previous)/1000);previous=now;if(rotation&&!drag)yaw+=delta*.25;let p=Math.min(1,(now-introStart)/900);p=p*p*(3-2*p);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.uniform1f(uni.Yaw,yaw);gl.uniform1f(uni.Pitch,pitch);gl.uniform1f(uni.Time,now/1000);gl.uniform1f(uni.Intro,p);let aspect=canvas.width/Math.max(1,canvas.height);gl.uniform1f(uni.Aspect,aspect);gl.uniform1f(uni.Scale,Math.min(active===3?.94:.76,aspect*(active===3?.94:.76)));gl.uniform1f(uni.Dpr,dpr);gl.uniform1f(uni.Mode,active);gl.drawArrays(gl.POINTS,0,count);requestAnimationFrame(frame)}requestAnimationFrame(frame);
+</script></body></html>
